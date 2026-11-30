@@ -11,9 +11,9 @@ export default function PostCard({ post }: Props) {
 
   const content = (
     <>
-      <div className={styles.thumb}>
+      {post.image && <div className={styles.thumb}>
         <img src={post.image} alt="" loading="lazy" decoding="async" />
-      </div>
+      </div>}
       <div className={styles.body}>
         {post.title && <h3 className={styles.title}>{post.title}</h3>}
         {post.summary && <p className={styles.summary}>{post.summary}</p>}

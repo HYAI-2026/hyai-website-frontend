@@ -19,7 +19,7 @@ export default function Footer() {
             <em>주소</em> (15588) 경기도 안산시 상록구 한양대학로 55 ERICA 융합교육관
           </p>
           <p className={styles.address}>
-            <em>Conatact : </em> hyai20220926@gmail.com
+            <em>Contact : </em> hyai20220926@gmail.com
           </p>
         </div>
 

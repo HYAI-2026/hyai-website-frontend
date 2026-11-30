@@ -24,6 +24,7 @@
 /* White brand tab that visually merges with the white bar below */
 .topBrandTab {
   position: relative;
+  flex-shrink: 0;
   align-self: stretch;
   display: flex;
   align-items: center;
@@ -62,6 +63,21 @@
   display: flex;
   align-items: center;
   gap: 40px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.topLinks::-webkit-scrollbar {
+  display: none;
+}
+
+.topAuth {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: auto;
+  padding-left: 32px;
 }
 
 .topLink {
@@ -74,6 +90,11 @@
 
 .topLink:hover {
   color: #fff;
+}
+
+.topLink:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
 }
 
 /* ---- Main bar ---- */
@@ -130,7 +151,7 @@
 .nav {
   display: flex;
   align-items: stretch;
-  gap: 90px;
+  gap: clamp(24px, 3vw, 64px);
   height: 100%;
 }
 
@@ -298,7 +319,7 @@
 
 @media (max-width: 1180px) {
   .nav {
-    gap: 44px;
+    gap: 24px;
   }
 }
 
@@ -376,7 +397,6 @@
 
 @media (max-width: 640px) {
   .topInner {
-    overflow-x: auto;
     height: 48px;
     padding: 0 20px;
   }
@@ -392,6 +412,10 @@
     gap: 16px;
   }
 
+  .topAuth {
+    padding-left: 16px;
+  }
+
   .mainInner {
     height: 72px;
     padding: 0 20px;
@@ -404,4 +428,11 @@
   .navOpen {
     max-height: calc(100vh - 120px);
   }
+}
+
+@media (max-width: 480px) {
+  .mainInner { gap: 12px; }
+  .actions { gap: 10px; }
+  .brand { gap: 8px; }
+  .brandText em { display: none; }
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import AuthControls from './AuthControls'
 import { mainNav, topNav } from '../../data/navigation'
 import hyaiLogo from '../../assets/images/hyai.png'
 import AppLink from '../common/AppLink'
@@ -39,6 +40,9 @@ export default function Header() {
                 {item.label}
               </AppLink>
             ))}
+          </div>
+          <div className={styles.topAuth}>
+            <AuthControls />
           </div>
         </div>
       </div>

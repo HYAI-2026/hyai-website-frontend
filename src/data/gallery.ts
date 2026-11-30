@@ -1,3 +1,4 @@
+import { fetchBoardPosts, postPath, thumbnail } from './boards'
 import type { PostCard } from '../types'
 import { supabase } from '../lib/supabase'
 
@@ -141,14 +142,14 @@ export function getGalleryDetailPath(id: string) {
 }
 
 export async function fetchHomeGalleryPosts(): Promise<PostCard[]> {
-  const items = await fetchGalleryItems()
+  const items = await fetchBoardPosts('gallery')
   return items.map((item, index) => ({
     id: index + 1,
     title: item.title,
-    summary: item.description || undefined,
+    summary: item.summary || undefined,
     date: item.date,
-    image: item.image,
-    href: getGalleryDetailPath(item.id),
+    image: thumbnail(item),
+    href: postPath(item),
   }))
 }
 

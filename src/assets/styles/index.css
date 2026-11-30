@@ -44,6 +44,25 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Keep short pages full-height without fixing the footer over content. */
+.site-layout {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-layout > header,
+.site-layout > footer {
+  flex-shrink: 0;
+}
+
+.site-layout > main {
+  flex: 1 0 auto;
+  display: flow-root;
+  min-width: 0;
+}
+
 a {
   color: inherit;
   text-decoration: none;

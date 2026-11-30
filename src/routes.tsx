@@ -1,8 +1,12 @@
+import BoardWrite from './components/boards/BoardWrite'
+import BoardDetail from './components/boards/BoardDetail'
 import type { RouteRecord } from 'vite-react-ssg'
 
 import RootLayout from './RootLayout'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
+import { LoginPage, CallbackPage, OnboardingPage, AccountPage } from './pages/auth/AuthPages'
+import NewsWritePage from './pages/activities/NewsWritePage'
 
 import IntroductionLayout from './pages/introduction/IntroductionLayout'
 import OverviewPage from './pages/introduction/OverviewPage'
@@ -56,6 +60,10 @@ export const routes: RouteRecord[] = [
     element: <RootLayout />,
     children: [
       { index: true, element: <Home /> },
+      { path: 'auth/login', element: <LoginPage /> },
+      { path: 'auth/callback', element: <CallbackPage /> },
+      { path: 'auth/onboarding', element: <OnboardingPage /> },
+      { path: 'auth/account', element: <AccountPage /> },
 
       {
         path: 'introduction',
@@ -85,6 +93,14 @@ export const routes: RouteRecord[] = [
         path: 'study',
         element: <StudyLayout />,
         children: [
+          { path: 'lecture/new', element: <BoardWrite category="nweek" /> },
+          { path: 'lecture/view', element: <BoardDetail category="nweek" /> },
+          { path: 'group/new', element: <BoardWrite category="group" /> },
+          { path: 'group/view', element: <BoardDetail category="group" /> },
+          { path: 'seminar/new', element: <BoardWrite category="seminar" /> },
+          { path: 'seminar/view', element: <BoardDetail category="seminar" /> },
+          { path: 'night-seminar/new', element: <BoardWrite category="night-seminar" /> },
+          { path: 'night-seminar/view', element: <BoardDetail category="night-seminar" /> },
           { index: true, element: <LecturePage /> },
           {
             path: 'lecture/:lectureId',
@@ -116,6 +132,10 @@ export const routes: RouteRecord[] = [
         path: 'lectures',
         element: <LecturesLayout />,
         children: [
+          { path: 'professor/new', element: <BoardWrite category="professor" /> },
+          { path: 'professor/view', element: <BoardDetail category="professor" /> },
+          { path: 'external/new', element: <BoardWrite category="external" /> },
+          { path: 'external/view', element: <BoardDetail category="external" /> },
           { index: true, element: <ProfessorLecturesPage /> },
           {
             path: 'professor/:itemId',
@@ -135,6 +155,12 @@ export const routes: RouteRecord[] = [
         path: 'exchange',
         element: <ExchangeLayout />,
         children: [
+          { path: 'haigo/new', element: <BoardWrite category="haigo" /> },
+          { path: 'haigo/view', element: <BoardDetail category="haigo" /> },
+          { path: 'mogakco/new', element: <BoardWrite category="mogakco" /> },
+          { path: 'mogakco/view', element: <BoardDetail category="mogakco" /> },
+          { path: 'mt/new', element: <BoardWrite category="mt" /> },
+          { path: 'mt/view', element: <BoardDetail category="mt" /> },
           { index: true, element: <HaigoPage /> },
           {
             path: 'haigo/:itemId',
@@ -161,7 +187,14 @@ export const routes: RouteRecord[] = [
         path: 'activities',
         element: <ActivitiesLayout />,
         children: [
+          { path: 'awards/new', element: <BoardWrite category="awards" /> },
+          { path: 'awards/view', element: <BoardDetail category="awards" /> },
+          { path: 'gallery/new', element: <BoardWrite category="gallery" /> },
+          { path: 'gallery/view', element: <BoardDetail category="gallery" /> },
           { index: true, element: <NewsPage /> },
+          { path: 'news/new', element: <NewsWritePage /> },
+          // Static path + query ID keeps newly created posts refreshable on GitHub Pages.
+          { path: 'news/view', element: <NewsDetailPage /> },
           {
             path: 'news/:itemId',
             element: <NewsDetailPage />,
