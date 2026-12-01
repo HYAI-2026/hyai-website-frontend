@@ -1,5 +1,6 @@
 import type { PostCard } from '../types'
 import { supabase } from '../lib/supabase'
+import { imageThumbnail } from '../lib/media'
 
 export interface NewsPost {
   id: string
@@ -28,7 +29,7 @@ export async function fetchNewsPosts(): Promise<NewsPost[]> {
     rows.push(...page)
     if (page.length < 100) break
   }
-  return rows.map(row => ({ ...row, thumbnail: row.images[0] ?? '' }))
+  return rows.map(row => ({ ...row, thumbnail: imageThumbnail(row.images) }))
 }
 
 export async function fetchNewsPost(
@@ -40,7 +41,7 @@ export async function fetchNewsPost(
   if (error) throw error
   if (!data) return undefined
   const row = data as NewsRow
-  return { ...row, thumbnail: row.images[0] ?? '' }
+  return { ...row, thumbnail: imageThumbnail(row.images) }
 }
 
 export function getNewsDetailPath(id: string) {

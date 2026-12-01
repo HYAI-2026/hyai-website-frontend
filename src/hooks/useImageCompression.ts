@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { compressUploadImage } from '../lib/compressImage'
+import { prepareAttachment } from '../lib/prepareAttachment'
 
-export function useImageCompression(context: string) {
+export function useImageCompression(context: string, allowVideo = false) {
   const active = useRef<AbortController | null>(null)
   const [compressing, setCompressing] = useState(false)
   const [progress, setProgress] = useState(0)
@@ -10,14 +11,15 @@ export function useImageCompression(context: string) {
     return () => { active.current?.abort(); active.current = null }
   }, [context])
   const compress = async (files: File[]) => {
-    if (active.current) throw new Error('사진 처리 중입니다. 잠시 기다려 주세요.')
+    if (active.current) throw new Error('첨부파일 처리 중입니다. 잠시 기다려 주세요.')
     const controller = new AbortController(); active.current = controller
     setCompressing(true); setProgress(0)
     try {
       const result: File[] = []
       // Decode one source at a time to avoid holding many full-resolution photos in memory.
       for (const [index, file] of files.entries()) {
-        result.push(await compressUploadImage(file, controller.signal, percentage => {
+        const prepare = allowVideo ? prepareAttachment : compressUploadImage
+        result.push(await prepare(file, controller.signal, percentage => {
           if (active.current === controller) setProgress(Math.round((index * 100 + percentage) / files.length))
         }))
       }

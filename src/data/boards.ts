@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { imageThumbnail } from '../lib/media'
 
 export const boards = {
   news: { title: '학회 소식', path: '/activities', base: '/activities/news' },
@@ -20,7 +21,7 @@ export interface BoardPost {
   images: string[]; paragraphs: string[]; cover_image: string
 }
 const fields = 'id,category,title,summary,date,images,paragraphs,cover_image'
-export const thumbnail = (post: BoardPost) => post.cover_image || post.images.find(url => !/\.(mp4|webm|ogg)(\?|$)/i.test(url)) || ''
+export const thumbnail = (post: BoardPost) => imageThumbnail(post.images, post.cover_image)
 export const postPath = (post: Pick<BoardPost, 'id' | 'category'>) => `${boards[post.category].base}/view?id=${encodeURIComponent(post.id)}`
 export async function fetchBoardPosts(category: Category): Promise<BoardPost[]> {
   const result: BoardPost[] = []

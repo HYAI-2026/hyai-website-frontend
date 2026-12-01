@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { readPage, withPage } from '../../lib/pagination'
-import { imageSize, MAX_UPLOAD_TOTAL_BYTES } from '../../lib/compressImage'
+import { imageSize } from '../../lib/compressImage'
+import { isMp4File, MAX_POST_TOTAL_BYTES } from '../../lib/prepareAttachment'
 import { useImageCompression, compressionCancelled } from '../../hooks/useImageCompression'
 import { api } from '../../lib/api'
 import { boards, postPath, type BoardPost, type Category } from '../../data/boards'
@@ -14,7 +15,7 @@ import mediaStyles from './Boards.module.css'
 function Preview({ file }: { file: File }) {
   const [url, setUrl] = useState('')
   useEffect(() => { const next = URL.createObjectURL(file); setUrl(next); return () => URL.revokeObjectURL(next) }, [file])
-  return <img src={url} alt={file.name} />
+  return isMp4File(file) ? <video src={url} controls playsInline preload="metadata" aria-label={file.name} /> : <img src={url} alt={file.name} />
 }
 export default function BoardWrite({ category, editing = false }: { category: Category; editing?: boolean }) {
   const { user, loading, canPost, canEdit, refresh } = useAuth()
@@ -24,7 +25,7 @@ export default function BoardWrite({ category, editing = false }: { category: Ca
   const postId = params.get('id') ?? ''
   const page = readPage(params.get('page'))
   const cancelPath = editing && postId ? withPage(`${board.base}/view?id=${encodeURIComponent(postId)}`, page) : board.path
-  const { compress, compressing, progress } = useImageCompression(`${category}:${editing}:${postId}`)
+  const { compress, compressing, progress } = useImageCompression(`${category}:${editing}:${postId}`, true)
   const [original, setOriginal] = useState<(BoardPost & { revision: number }) | null>(null)
   const [retained, setRetained] = useState<string[]>([])
   const [cover, setCover] = useState('')
@@ -60,19 +61,19 @@ export default function BoardWrite({ category, editing = false }: { category: Ca
     setRetained(current => current.filter(item => item !== url))
     if (cover === url) setCover('')
   }
-  const chooseImages = async (incoming: File[]) => {
+  const chooseAttachments = async (incoming: File[]) => {
     if (!incoming.length || compressing || busy) return
-    if (files.length + retained.length + incoming.length > 20) { setError('최대 20장까지 첨부할 수 있습니다.'); return }
+    if (files.length + retained.length + incoming.length > 20) { setError('기존 파일과 새 파일을 합쳐 최대 20개까지 첨부할 수 있습니다.'); return }
     setError('')
     try {
       const compressed = await compress(incoming)
       const selected = [...files, ...compressed]
-      if (selected.reduce((size, file) => size + file.size, 0) > MAX_UPLOAD_TOTAL_BYTES) {
-        setError('압축 후 이미지 전체 용량이 25MB를 넘습니다. 사진 수를 줄여 주세요.'); return
+      if (selected.reduce((size, file) => size + file.size, 0) > MAX_POST_TOTAL_BYTES) {
+        setError('새 첨부파일의 전체 용량이 50MB를 넘습니다. 첨부 수를 줄여 주세요.'); return
       }
       setFiles(selected)
     } catch (error) {
-      if (!compressionCancelled(error)) setError(error instanceof Error ? error.message : '사진을 처리하지 못했습니다.')
+      if (!compressionCancelled(error)) setError(error instanceof Error ? error.message : '첨부파일을 처리하지 못했습니다.')
     }
   }
   const submit = async (event: FormEvent) => {
@@ -104,24 +105,24 @@ export default function BoardWrite({ category, editing = false }: { category: Ca
         {editing && (retained.length > 0 || cover) && <div>
           <p>기존 첨부파일 · 제거한 파일은 저장할 때 반영됩니다.</p>
           <div className={mediaStyles.previews}>
-            {cover && !retained.includes(cover) && <div><img src={cover} alt="기존 대표 이미지" /><span>대표 이미지</span><button type="button" onClick={() => removeExisting(cover)}>대표 이미지 제거</button></div>}
+            {cover && !retained.includes(cover) && <div>{isVideoUrl(cover) ? <video src={cover} controls playsInline preload="metadata" /> : <img src={cover} alt="기존 대표 이미지" />}<span>대표 이미지</span><button type="button" onClick={() => removeExisting(cover)}>대표 이미지 제거</button></div>}
             {retained.map((url, index) => <div key={`${url}-${index}`}>
-              {isVideoUrl(url) ? <video src={url} controls preload="metadata" style={{ width: '100%' }} /> : <img src={url} alt={`기존 첨부 ${index + 1}`} />}
+              {isVideoUrl(url) ? <video src={url} controls playsInline preload="metadata" aria-label={`기존 영상 ${index + 1}`} /> : <img src={url} alt={`기존 첨부 ${index + 1}`} />}
               <span>{cover === url ? '대표 이미지 · ' : ''}첨부 {index + 1}</span>
               <button type="button" onClick={() => removeExisting(url)} aria-label={`기존 첨부 ${index + 1} 제거`}>첨부 제거</button>
             </div>)}
           </div>
         </div>}
-        <label>이미지 첨부 (선택)<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e => {
+        <label>이미지·동영상 첨부 (선택)<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,.mp4" multiple onChange={e => {
           const incoming = Array.from(e.target.files ?? []); e.target.value = ''
-          void chooseImages(incoming)
+          void chooseAttachments(incoming)
         }} /></label>
-        <p>JPG · PNG · WebP / 최대 20장. 사진은 자동 압축되며, 압축 후 파일당 6MB·전체 25MB까지 첨부할 수 있습니다. {cover ? '기존 대표 이미지를 유지합니다.' : '첫 번째 사진이 대표 이미지가 됩니다.'}</p>
-        <div className={mediaStyles.previews}>{files.map((file, i) => <div key={`${i}-${file.name}`}><Preview file={file} /><span>{file.name} · {imageSize(file.size)}</span><button type="button" onClick={() => setFiles(current => current.filter((_, index) => index !== i))} aria-label={`${i + 1}번째 이미지 첨부 취소`}>첨부 취소</button></div>)}</div>
+        <p>JPG · PNG · WebP · MP4 / 최대 20개. 사진은 자동 압축 후 파일당 6MB, MP4는 파일당 50MB까지 가능합니다. 새 첨부파일 합계는 50MB까지이며 영상은 원본으로 업로드됩니다. {cover ? '기존 대표 이미지를 유지합니다.' : '첫 번째 사진이 대표 이미지가 됩니다.'}</p>
+        <div className={mediaStyles.previews}>{files.map((file, i) => <div key={`${i}-${file.name}`}><Preview file={file} /><span>{file.name} · {imageSize(file.size)}</span><button type="button" onClick={() => setFiles(current => current.filter((_, index) => index !== i))} aria-label={`${i + 1}번째 첨부파일 취소`}>첨부 취소</button></div>)}</div>
       </fieldset>
-      {compressing && <p role="status">이미지 압축 중… {progress}%</p>}
+      {compressing && <p role="status">첨부파일 준비 중… {progress}%</p>}
       {error && <p className={styles.error} role="alert">{error}</p>}
-      <div className={styles.toolbar}><button className={styles.primary} disabled={busy || compressing}>{busy ? (editing ? '수정 저장 중…' : '이미지 업로드 및 게시 중…') : (editing ? '수정 저장' : '게시하기')}</button>{!busy && <Link to={cancelPath}>취소</Link>}</div>
+      <div className={styles.toolbar}><button className={styles.primary} disabled={busy || compressing}>{busy ? (editing ? '수정 저장 중…' : '첨부파일 업로드 및 게시 중…') : (editing ? '수정 저장' : '게시하기')}</button>{!busy && <Link to={cancelPath}>취소</Link>}</div>
     </form>
   </section>
 }

@@ -1,4 +1,5 @@
 import { fetchBoardPosts, postPath, thumbnail } from './boards'
+import { isVideoUrl, imageThumbnail } from '../lib/media'
 import type { PostCard } from '../types'
 import { supabase } from '../lib/supabase'
 
@@ -78,12 +79,8 @@ type GalleryRow = {
   sort_order: number
 }
 
-function isVideoUrl(url: string) {
-  return /\.(mp4|webm|ogg)(\?|$)/i.test(url)
-}
-
 function pickThumbnail(images: string[]) {
-  return images.find((url) => !isVideoUrl(url)) ?? images[0] ?? ''
+  return imageThumbnail(images)
 }
 
 export async function fetchGalleryItems(): Promise<GalleryItem[]> {
