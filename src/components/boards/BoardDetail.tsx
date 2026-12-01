@@ -5,6 +5,7 @@ import { api } from '../../lib/api'
 import authStyles from '../../assets/styles/Auth.module.css'
 import useEmblaCarousel from 'embla-carousel-react'
 import { boards, fetchBoardPost, postPath, thumbnail, type BoardPost, type Category } from '../../data/boards'
+import { mogakcoSemester, mogakcoSemesterPath } from '../../data/mogakcoSemesters'
 import { isVideoUrl } from '../../data/gallery'
 import LazyVideo from '../common/LazyVideo'
 import Seo from '../common/Seo'
@@ -45,15 +46,18 @@ export default function BoardDetail({ category }: { category: Category }) {
     }
   }, [category, postId])
 
-  if (deleted) return <section className={styles.panel}><p role="status">게시글은 삭제되었습니다. 첨부 이미지 정리는 서버에서 자동으로 재시도합니다.</p><Link to={board.path}>목록으로</Link></section>
+  const semester = category === 'mogakco' && post ? mogakcoSemester(post) : undefined
+  const listPath = semester ? mogakcoSemesterPath(semester) : board.path
+
+  if (deleted) return <section className={styles.panel}><p role="status">게시글은 삭제되었습니다. 첨부 이미지 정리는 서버에서 자동으로 재시도합니다.</p><Link to={listPath}>목록으로</Link></section>
   if (loading) return <p aria-live="polite">게시글을 불러오는 중…</p>
-  if (!post) return <section className={styles.panel}><h2>{error || '게시글이 없거나 삭제되었습니다.'}</h2><Link to={board.path}>목록으로</Link></section>
+  if (!post) return <section className={styles.panel}><h2>{error || '게시글이 없거나 삭제되었습니다.'}</h2><Link to={listPath}>목록으로</Link></section>
   const remove = async () => {
     setDeleting(true); setError('')
     try {
       const result = await api<{ cleanup_pending?: boolean } | undefined>(`/api/posts/${encodeURIComponent(post.id)}`, { method: 'DELETE' })
       if (result?.cleanup_pending) setDeleted(true)
-      else navigate(board.path, { replace: true })
+      else navigate(listPath, { replace: true })
     }
     catch (e) { setError(e instanceof Error ? e.message : '삭제하지 못했습니다.'); await refresh() }
     finally { setDeleting(false) }
@@ -85,7 +89,7 @@ export default function BoardDetail({ category }: { category: Category }) {
         image={thumbnail(post) || undefined}
       />
       <StructuredData data={articleStructuredData} />
-      <Link to={board.path}>← 목록으로</Link>
+      <Link to={listPath}>← 목록으로</Link>
       <h2 className={styles.heading}>{post.title}</h2>
       {post.summary && <p className={styles.detailMeta}>{post.summary}</p>}
       {canDelete && <div className={authStyles.toolbar}>
