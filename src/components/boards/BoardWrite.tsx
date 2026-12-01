@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { api } from '../../lib/api'
 import { boards, postPath, type BoardPost, type Category } from '../../data/boards'
+import { isVideoUrl } from '../../data/gallery'
 import Seo from '../common/Seo'
 import styles from '../../assets/styles/Auth.module.css'
 import mediaStyles from './Boards.module.css'
@@ -12,16 +13,48 @@ function Preview({ file }: { file: File }) {
   useEffect(() => { const next = URL.createObjectURL(file); setUrl(next); return () => URL.revokeObjectURL(next) }, [file])
   return <img src={url} alt={file.name} />
 }
-export default function BoardWrite({ category }: { category: Category }) {
-  const { user, loading, canPost, refresh } = useAuth()
+export default function BoardWrite({ category, editing = false }: { category: Category; editing?: boolean }) {
+  const { user, loading, canPost, canEdit, refresh } = useAuth()
   const board = boards[category]
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const postId = params.get('id') ?? ''
+  const cancelPath = editing && postId ? `${board.base}/view?id=${encodeURIComponent(postId)}` : board.path
+  const [original, setOriginal] = useState<(BoardPost & { revision: number }) | null>(null)
+  const [retained, setRetained] = useState<string[]>([])
+  const [cover, setCover] = useState('')
+  const [fetching, setFetching] = useState(editing)
+  const [loadError, setLoadError] = useState('')
+  const [attempt, setAttempt] = useState(0)
   const [title, setTitle] = useState(''), [summary, setSummary] = useState(''), [date, setDate] = useState(''), [body, setBody] = useState('')
   const [files, setFiles] = useState<File[]>([]), [error, setError] = useState(''), [busy, setBusy] = useState(false)
   const submitting = useRef(false)
+  useEffect(() => {
+    let cancelled = false
+    setTitle(''); setSummary(''); setDate(''); setBody(''); setFiles([]); setRetained([]); setCover(''); setOriginal(null); setError(''); setLoadError('')
+    if (!editing) { setFetching(false); return }
+    setFetching(true)
+    if (!postId) { setLoadError('수정할 게시글을 찾을 수 없습니다.'); setFetching(false); return }
+    api<BoardPost & { revision: number }>(`/api/posts/${encodeURIComponent(postId)}`).then(post => {
+      if (cancelled) return
+      if (post.category !== category) throw new Error('게시판과 게시글이 일치하지 않습니다.')
+      if (!Number.isInteger(post.revision)) throw new Error('서버 업데이트 후 다시 시도해 주세요.')
+      setOriginal(post); setTitle(post.title); setSummary(post.summary); setDate(post.date)
+      setBody(post.paragraphs.join('\n\n')); setRetained(post.images); setCover(post.cover_image)
+    }).catch(e => { if (!cancelled) setLoadError(e instanceof Error ? e.message : '게시글을 불러오지 못했습니다.') })
+      .finally(() => { if (!cancelled) setFetching(false) })
+    return () => { cancelled = true }
+  }, [editing, postId, category, attempt])
   if (loading) return <p>로그인 확인 중…</p>
   if (!user) return <Navigate to="/auth/login" replace />
-  if (!canPost) return <section className={styles.card}><h2>글 게시 권한이 없습니다</h2><Link to={board.path}>목록으로</Link></section>
+  if (editing ? !canEdit : !canPost) return <section className={styles.card}><h2>{editing ? '글 수정 권한이 없습니다' : '글 게시 권한이 없습니다'}</h2><Link to={board.path}>목록으로</Link></section>
+  if (editing && fetching) return <p role="status">게시글을 불러오는 중…</p>
+  if (editing && (loadError || !original)) return <section className={styles.card}><p role="alert">{loadError || '게시글을 찾을 수 없습니다.'}</p><button onClick={() => setAttempt(n => n + 1)}>다시 시도</button><Link to={cancelPath}>돌아가기</Link></section>
+  const removeExisting = (url: string) => {
+    if (!window.confirm('이 첨부파일을 제거하시겠습니까? 수정 내용을 저장하면 반영됩니다.')) return
+    setRetained(current => current.filter(item => item !== url))
+    if (cover === url) setCover('')
+  }
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (submitting.current) return
@@ -31,34 +64,45 @@ export default function BoardWrite({ category }: { category: Category }) {
     }
     submitting.current = true; setBusy(true); setError('')
     const form = new FormData()
-    form.set('post', JSON.stringify({ category, title: title.trim(), summary: summary.trim(), date: date.trim() || null, paragraphs }))
+    form.set('post', JSON.stringify({ category, title: title.trim(), summary: summary.trim(), date: editing ? date.trim() : date.trim() || null, paragraphs, ...(editing && original ? { revision: original.revision, retained_images: retained, cover_image: cover } : {}) }))
     files.forEach(file => form.append('files', file))
     try {
-      const post = await api<BoardPost>('/api/posts/upload', { method: 'POST', body: form })
+      const post = await api<BoardPost>(editing ? `/api/posts/${encodeURIComponent(postId)}` : '/api/posts/upload', { method: editing ? 'PUT' : 'POST', body: form })
       navigate(postPath(post), { replace: true })
-    } catch (e) { setError(e instanceof Error ? e.message : '게시하지 못했습니다.'); await refresh() }
+    } catch (e) { setError(e instanceof Error ? e.message : (editing ? '수정하지 못했습니다.' : '게시하지 못했습니다.')); await refresh() }
     finally { submitting.current = false; setBusy(false) }
   }
   return <section className={styles.editor}>
-    <Seo title={`${board.title} 작성`} description={`${board.title} 작성`} path={`${board.base}/new`} noindex />
-    <h2>{board.title} 작성</h2>
+    <Seo title={`${board.title} ${editing ? '수정' : '작성'}`} description={`${board.title} ${editing ? '수정' : '작성'}`} path={`${board.base}/${editing ? 'edit' : 'new'}`} noindex />
+    <h2>{board.title} {editing ? '수정' : '작성'}</h2>
     <form className={styles.form} onSubmit={submit}>
       <fieldset disabled={busy} className={mediaStyles.fields}>
         <label>제목<input required maxLength={200} value={title} onChange={e => setTitle(e.target.value)} /></label>
         <label>요약 · 소개 (선택)<input maxLength={500} value={summary} onChange={e => setSummary(e.target.value)} placeholder="강사, 참여자 등 간단한 소개" /></label>
-        <label>활동 날짜 (선택)<input maxLength={50} value={date} onChange={e => setDate(e.target.value)} placeholder="예: 26.03 ~ 26.05 · 비워 두면 오늘 날짜" /></label>
+        <label>활동 날짜 (선택)<input maxLength={50} value={date} onChange={e => setDate(e.target.value)} placeholder={editing ? "예: 26.03 ~ 26.05" : "예: 26.03 ~ 26.05 · 비워 두면 오늘 날짜"} /></label>
         <label>본문<textarea required rows={10} value={body} onChange={e => setBody(e.target.value)} placeholder="빈 줄로 문단을 나눌 수 있습니다." /></label>
+        {editing && (retained.length > 0 || cover) && <div>
+          <p>기존 첨부파일 · 제거한 파일은 저장할 때 반영됩니다.</p>
+          <div className={mediaStyles.previews}>
+            {cover && !retained.includes(cover) && <div><img src={cover} alt="기존 대표 이미지" /><span>대표 이미지</span><button type="button" onClick={() => removeExisting(cover)}>대표 이미지 제거</button></div>}
+            {retained.map((url, index) => <div key={`${url}-${index}`}>
+              {isVideoUrl(url) ? <video src={url} controls preload="metadata" style={{ width: '100%' }} /> : <img src={url} alt={`기존 첨부 ${index + 1}`} />}
+              <span>{cover === url ? '대표 이미지 · ' : ''}첨부 {index + 1}</span>
+              <button type="button" onClick={() => removeExisting(url)} aria-label={`기존 첨부 ${index + 1} 제거`}>첨부 제거</button>
+            </div>)}
+          </div>
+        </div>}
         <label>이미지 첨부 (선택)<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e => {
           const selected = [...files, ...Array.from(e.target.files ?? [])]; e.target.value = ''
-          if (selected.length > 20 || selected.some(f => f.size > 6 * 1024 * 1024) || selected.reduce((n, f) => n + f.size, 0) > 25 * 1024 * 1024) { setError('최대 20장, 파일당 6MB, 전체 25MB까지 첨부할 수 있습니다.'); return }
+          if (selected.length + retained.length > 20 || selected.some(f => f.size > 6 * 1024 * 1024) || selected.reduce((n, f) => n + f.size, 0) > 25 * 1024 * 1024) { setError('최대 20장, 파일당 6MB, 전체 25MB까지 첨부할 수 있습니다.'); return }
           if (selected.some(f => !['image/jpeg', 'image/png', 'image/webp'].includes(f.type))) { setError('JPG, PNG, WebP 파일을 선택해 주세요.'); return }
           setError(''); setFiles(selected)
         }} /></label>
-        <p>JPG · PNG · WebP / 최대 20장, 파일당 6MB, 전체 25MB. 첫 번째 사진이 대표 이미지가 됩니다.</p>
+        <p>JPG · PNG · WebP / 최대 20장, 파일당 6MB, 전체 25MB. {cover ? '기존 대표 이미지를 유지합니다.' : '첫 번째 사진이 대표 이미지가 됩니다.'}</p>
         <div className={mediaStyles.previews}>{files.map((file, i) => <div key={`${i}-${file.name}`}><Preview file={file} /><span>{file.name}</span><button type="button" onClick={() => setFiles(current => current.filter((_, index) => index !== i))} aria-label={`${i + 1}번째 이미지 첨부 취소`}>첨부 취소</button></div>)}</div>
       </fieldset>
       {error && <p className={styles.error} role="alert">{error}</p>}
-      <div className={styles.toolbar}><button className={styles.primary} disabled={busy}>{busy ? '이미지 업로드 및 게시 중…' : '게시하기'}</button>{!busy && <Link to={board.path}>취소</Link>}</div>
+      <div className={styles.toolbar}><button className={styles.primary} disabled={busy}>{busy ? (editing ? '수정 저장 중…' : '이미지 업로드 및 게시 중…') : (editing ? '수정 저장' : '게시하기')}</button>{!busy && <Link to={cancelPath}>취소</Link>}</div>
     </form>
   </section>
 }

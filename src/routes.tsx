@@ -94,12 +94,16 @@ export const routes: RouteRecord[] = [
         element: <StudyLayout />,
         children: [
           { path: 'lecture/new', element: <BoardWrite category="nweek" /> },
+          { path: 'lecture/edit', element: <BoardWrite category="nweek" editing /> },
           { path: 'lecture/view', element: <BoardDetail category="nweek" /> },
           { path: 'group/new', element: <BoardWrite category="group" /> },
+          { path: 'group/edit', element: <BoardWrite category="group" editing /> },
           { path: 'group/view', element: <BoardDetail category="group" /> },
           { path: 'seminar/new', element: <BoardWrite category="seminar" /> },
+          { path: 'seminar/edit', element: <BoardWrite category="seminar" editing /> },
           { path: 'seminar/view', element: <BoardDetail category="seminar" /> },
           { path: 'night-seminar/new', element: <BoardWrite category="night-seminar" /> },
+          { path: 'night-seminar/edit', element: <BoardWrite category="night-seminar" editing /> },
           { path: 'night-seminar/view', element: <BoardDetail category="night-seminar" /> },
           { index: true, element: <LecturePage /> },
           {
@@ -133,8 +137,10 @@ export const routes: RouteRecord[] = [
         element: <LecturesLayout />,
         children: [
           { path: 'professor/new', element: <BoardWrite category="professor" /> },
+          { path: 'professor/edit', element: <BoardWrite category="professor" editing /> },
           { path: 'professor/view', element: <BoardDetail category="professor" /> },
           { path: 'external/new', element: <BoardWrite category="external" /> },
+          { path: 'external/edit', element: <BoardWrite category="external" editing /> },
           { path: 'external/view', element: <BoardDetail category="external" /> },
           { index: true, element: <ProfessorLecturesPage /> },
           {
@@ -156,10 +162,13 @@ export const routes: RouteRecord[] = [
         element: <ExchangeLayout />,
         children: [
           { path: 'haigo/new', element: <BoardWrite category="haigo" /> },
+          { path: 'haigo/edit', element: <BoardWrite category="haigo" editing /> },
           { path: 'haigo/view', element: <BoardDetail category="haigo" /> },
           { path: 'mogakco/new', element: <BoardWrite category="mogakco" /> },
+          { path: 'mogakco/edit', element: <BoardWrite category="mogakco" editing /> },
           { path: 'mogakco/view', element: <BoardDetail category="mogakco" /> },
           { path: 'mt/new', element: <BoardWrite category="mt" /> },
+          { path: 'mt/edit', element: <BoardWrite category="mt" editing /> },
           { path: 'mt/view', element: <BoardDetail category="mt" /> },
           { index: true, element: <HaigoPage /> },
           {
@@ -188,11 +197,14 @@ export const routes: RouteRecord[] = [
         element: <ActivitiesLayout />,
         children: [
           { path: 'awards/new', element: <BoardWrite category="awards" /> },
+          { path: 'awards/edit', element: <BoardWrite category="awards" editing /> },
           { path: 'awards/view', element: <BoardDetail category="awards" /> },
           { path: 'gallery/new', element: <BoardWrite category="gallery" /> },
+          { path: 'gallery/edit', element: <BoardWrite category="gallery" editing /> },
           { path: 'gallery/view', element: <BoardDetail category="gallery" /> },
           { index: true, element: <NewsPage /> },
           { path: 'news/new', element: <NewsWritePage /> },
+          { path: 'news/edit', element: <BoardWrite category="news" editing /> },
           // Static path + query ID keeps newly created posts refreshable on GitHub Pages.
           { path: 'news/view', element: <NewsDetailPage /> },
           {

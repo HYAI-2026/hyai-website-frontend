@@ -16,6 +16,7 @@ interface AuthState {
   loading: boolean
   error: string
   canPost: boolean
+  canEdit: boolean
   canDelete: boolean
   refresh: () => Promise<void>
   logout: () => Promise<void>
@@ -55,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
   return <AuthContext.Provider value={{ user, loading, error, refresh, logout, completeProfile,
     canPost: !!user?.profileComplete && ['임원진', '관리자'].includes(user.status),
+    canEdit: !!user?.profileComplete && user.status === '관리자',
     canDelete: !!user?.profileComplete && user.status === '관리자',
   }}>{children}</AuthContext.Provider>
 }
