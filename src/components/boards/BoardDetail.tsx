@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
+import { readPage, withPage } from '../../lib/pagination'
 import { api } from '../../lib/api'
 import authStyles from '../../assets/styles/Auth.module.css'
 import useEmblaCarousel from 'embla-carousel-react'
@@ -47,7 +48,8 @@ export default function BoardDetail({ category }: { category: Category }) {
   }, [category, postId])
 
   const semester = category === 'mogakco' && post ? mogakcoSemester(post) : undefined
-  const listPath = semester ? mogakcoSemesterPath(semester) : board.path
+  const page = readPage(params.get('page'))
+  const listPath = withPage(semester ? mogakcoSemesterPath(semester) : board.path, page)
 
   if (deleted) return <section className={styles.panel}><p role="status">게시글은 삭제되었습니다. 첨부 이미지 정리는 서버에서 자동으로 재시도합니다.</p><Link to={listPath}>목록으로</Link></section>
   if (loading) return <p aria-live="polite">게시글을 불러오는 중…</p>
@@ -92,7 +94,7 @@ export default function BoardDetail({ category }: { category: Category }) {
       <Link to={listPath}>← 목록으로</Link>
       <h2 className={styles.heading}>{post.title}</h2>
       {post.summary && <p className={styles.detailMeta}>{post.summary}</p>}
-      {canEdit && <div className={authStyles.toolbar}><Link className={authStyles.primary} to={`${board.base}/edit?id=${encodeURIComponent(post.id)}`}>글 수정</Link></div>}
+      {canEdit && <div className={authStyles.toolbar}><Link className={authStyles.primary} to={withPage(`${board.base}/edit?id=${encodeURIComponent(post.id)}`, page)}>글 수정</Link></div>}
       {canDelete && <div className={authStyles.toolbar}>
         {confirmDelete ? <div role="alertdialog" aria-label="게시글 삭제 확인"><span>이 글을 정말 삭제하시겠습니까? 삭제 후 복구할 수 없습니다.</span><button className={authStyles.danger} disabled={deleting} onClick={() => void remove()}>{deleting ? '삭제 중…' : '삭제 확인'}</button><button className={authStyles.secondary} disabled={deleting} onClick={() => setConfirmDelete(false)}>취소</button></div>
           : <button className={authStyles.danger} onClick={() => setConfirmDelete(true)}>글 삭제</button>}

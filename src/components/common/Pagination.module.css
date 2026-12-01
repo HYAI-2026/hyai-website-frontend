@@ -1,0 +1,9 @@
+.wrapper { margin-top: 32px; }
+.pages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.pages a { display: flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 8px 12px; border: 1px solid #dfd3f3; border-radius: 8px; color: #6330b7; background: #fff; cursor: pointer; text-decoration: none; box-sizing: border-box; }
+.pages a:hover { background: #f5f1fc; }
+.pages a:focus-visible { outline: 3px solid #c4a5fa; outline-offset: 3px; }
+.pages .active a { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+.pages .disabled a { color: #999; background: #f7f7f9; border-color: #eee; cursor: default; }
+.summary { text-align: center; color: #777; font-size: 14px; margin: 12px 0 0; }
+@media (max-width: 600px) { .pages { gap: 6px; } .pages a { min-width: 36px; padding: 8px; } }

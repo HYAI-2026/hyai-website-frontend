@@ -1,43 +1,44 @@
-import characterImage from '../../assets/images/character.jpeg'
-import { characterContent } from '../../data/introduction'
+import EditablePage from '../../components/pages/EditablePage'
+import { characterDefault, pageImage } from '../../data/editablePages'
 import Seo from '../../components/common/Seo'
 import styles from '../../assets/styles/IntroductionContent.module.css'
 
 export default function CharacterPage() {
-  return (
+  return <EditablePage pageId="intro-character" fallback={characterDefault}>{(content, controls) => (
     <section className={styles.panel}>
       <Seo
-        title="학회캐릭터"
-        description={`HYAI 학회캐릭터 ${characterContent.name}. 디자이너 ${characterContent.designer}. ${characterContent.description}`}
+        title={content.title}
+        description={`HYAI 학회캐릭터 ${content.name}. 디자이너 ${content.designer}. ${content.description}`}
         path="/introduction/character"
-        image={characterImage}
+        image={pageImage(content.image) || undefined}
       />
-      <h2 className={styles.heading}>학회캐릭터</h2>
-      <div className={styles.characterMedia}>
+      <h2 className={styles.heading}>{content.title}</h2>
+      {controls}
+      {content.image && <div className={styles.characterMedia}>
         <img
-          src={characterImage}
-          alt={`학회캐릭터 ${characterContent.name}`}
+          src={pageImage(content.image)}
+          alt={`학회캐릭터 ${content.name}`}
           loading="lazy"
           decoding="async"
         />
-      </div>
+      </div>}
       <dl className={styles.characterMeta}>
         <div>
           <dt>캐릭터명</dt>
-          <dd>{characterContent.name}</dd>
+          <dd>{content.name}</dd>
         </div>
         <div>
           <dt>디자이너</dt>
-          <dd>{characterContent.designer}</dd>
+          <dd>{content.designer}</dd>
         </div>
         <div>
           <dt>제작 날짜</dt>
-          <dd>{characterContent.date}</dd>
+          <dd>{content.date}</dd>
         </div>
       </dl>
       <div className={styles.text}>
-        <p>{characterContent.description}</p>
+        <p>{content.description}</p>
       </div>
     </section>
-  )
+  )}</EditablePage>
 }
