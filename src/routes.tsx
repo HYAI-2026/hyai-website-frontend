@@ -1,3 +1,4 @@
+import MemberManagement from './components/members/MemberManagement'
 import BoardWrite from './components/boards/BoardWrite'
 import BoardDetail from './components/boards/BoardDetail'
 import type { RouteRecord } from 'vite-react-ssg'
@@ -64,6 +65,7 @@ export const routes: RouteRecord[] = [
       { path: 'auth/callback', element: <CallbackPage /> },
       { path: 'auth/onboarding', element: <OnboardingPage /> },
       { path: 'auth/account', element: <AccountPage /> },
+      { path: 'auth/members', element: <MemberManagement /> },
 
       {
         path: 'introduction',

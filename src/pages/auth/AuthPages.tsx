@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { loginWithGoogle } from '../../lib/api'
+import { RoleRequests } from '../../components/members/MemberManagement'
 import Seo from '../../components/common/Seo'
 import styles from '../../assets/styles/Auth.module.css'
 
@@ -22,6 +23,7 @@ export function CallbackPage() {
   const { user, loading, error, refresh } = useAuth()
   const [params] = useSearchParams()
   const loginErrors: Record<string, string> = {
+    membership_inactive: '제명된 계정입니다. 학회 관리자에게 문의해 주세요.',
     database_credentials: '회원정보 저장 서비스의 인증 설정에 문제가 있습니다. 운영진에게 문의해 주세요.',
     database_permissions: '회원정보를 저장할 권한이 설정되지 않았습니다. 운영진에게 문의해 주세요.',
     database_schema: '회원가입 서비스 준비가 완료되지 않았습니다. 운영진에게 문의해 주세요.',
@@ -80,7 +82,8 @@ export function OnboardingPage() {
 }
 
 export function AccountPage() {
-  const { user, loading, logout } = useAuth()
+  const { user, loading, logout, canEdit } = useAuth()
+  const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   if (loading) return <section className={styles.card}>로그인 확인 중…</section>
@@ -89,6 +92,8 @@ export function AccountPage() {
   return <section className={styles.card}>
     <Seo title="내 정보" description="HYAI 회원정보" path="/auth/account" noindex />
     <h1>{user.name} 님</h1><span className={styles.badge}>{user.status}</span>
+    {notice && <p role="status">{notice}</p>}
+    {canEdit && <><RoleRequests onResolved={setNotice} /><div className={styles.toolbar}><Link className={styles.primary} to="/auth/members">학회원 관리</Link></div></>}
     <dl className={styles.details}><dt>학번</dt><dd>{user.studentId}</dd><dt>학과</dt><dd>{user.department}</dd><dt>이메일</dt><dd>{user.email}</dd></dl>
     {error && <p role="alert" className={styles.error}>{error}</p>}
     <button className={styles.secondary} disabled={busy} onClick={async () => {
