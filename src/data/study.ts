@@ -5,6 +5,7 @@ export const studyNav = [
   { label: '자율그룹스터디', path: '/study/group' },
   { label: '일일세미나', path: '/study/seminar' },
   { label: '야식사업세미나', path: '/study/night-seminar' },
+  { label: 'HYAI 대회', path: '/study/competition' },
 ] as const
 
 export interface Lecture {

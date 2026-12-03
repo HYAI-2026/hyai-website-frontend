@@ -6,6 +6,7 @@ export const boards = {
   nweek: { title: 'HYAI N주특강', path: '/study', base: '/study/lecture' },
   group: { title: '자율그룹스터디', path: '/study/group', base: '/study/group' },
   seminar: { title: '일일세미나', path: '/study/seminar', base: '/study/seminar' },
+  competition: { title: 'HYAI 대회', path: '/study/competition', base: '/study/competition' },
   'night-seminar': { title: '야식사업세미나', path: '/study/night-seminar', base: '/study/night-seminar' },
   professor: { title: '교수님 초청강연', path: '/lectures', base: '/lectures/professor' },
   external: { title: '외부인 초청강연', path: '/lectures/external', base: '/lectures/external' },

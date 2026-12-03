@@ -1,5 +1,6 @@
 import MemberManagement from './components/members/MemberManagement'
 import BoardWrite from './components/boards/BoardWrite'
+import BoardList from './components/boards/BoardList'
 import BoardDetail from './components/boards/BoardDetail'
 import type { RouteRecord } from 'vite-react-ssg'
 
@@ -95,6 +96,10 @@ export const routes: RouteRecord[] = [
         path: 'study',
         element: <StudyLayout />,
         children: [
+          { path: 'competition', element: <BoardList category="competition" /> },
+          { path: 'competition/new', element: <BoardWrite category="competition" /> },
+          { path: 'competition/edit', element: <BoardWrite category="competition" editing /> },
+          { path: 'competition/view', element: <BoardDetail category="competition" /> },
           { path: 'lecture/new', element: <BoardWrite category="nweek" /> },
           { path: 'lecture/edit', element: <BoardWrite category="nweek" editing /> },
           { path: 'lecture/view', element: <BoardDetail category="nweek" /> },

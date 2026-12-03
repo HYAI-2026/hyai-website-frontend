@@ -31,6 +31,7 @@ export const mainNav: NavItem[] = [
       { label: '자율그룹스터디', href: '/study/group' },
       { label: '일일세미나', href: '/study/seminar' },
       { label: '야식사업세미나', href: '/study/night-seminar' },
+      { label: 'HYAI 대회', href: '/study/competition' },
     ],
   },
   {

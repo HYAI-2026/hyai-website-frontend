@@ -3,11 +3,12 @@ import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { readPage, withPage } from '../../lib/pagination'
 import { imageSize } from '../../lib/compressImage'
-import { isMp4File, MAX_POST_TOTAL_BYTES } from '../../lib/prepareAttachment'
+import { isMp4File, isPdfFile, MAX_POST_TOTAL_BYTES } from '../../lib/prepareAttachment'
 import { useImageCompression, compressionCancelled } from '../../hooks/useImageCompression'
 import { api } from '../../lib/api'
 import { boards, postPath, type BoardPost, type Category } from '../../data/boards'
 import { isVideoUrl } from '../../data/gallery'
+import { isPdfUrl } from '../../lib/media'
 import Seo from '../common/Seo'
 import styles from '../../assets/styles/Auth.module.css'
 import mediaStyles from './Boards.module.css'
@@ -15,11 +16,12 @@ import mediaStyles from './Boards.module.css'
 function Preview({ file }: { file: File }) {
   const [url, setUrl] = useState('')
   useEffect(() => { const next = URL.createObjectURL(file); setUrl(next); return () => URL.revokeObjectURL(next) }, [file])
-  return isMp4File(file) ? <video src={url} controls playsInline preload="metadata" aria-label={file.name} /> : <img src={url} alt={file.name} />
+  return isPdfFile(file) ? <a href={url} target="_blank" rel="noopener noreferrer">PDF 미리보기</a> : isMp4File(file) ? <video src={url} controls playsInline preload="metadata" aria-label={file.name} /> : <img src={url} alt={file.name} />
 }
 export default function BoardWrite({ category, editing = false }: { category: Category; editing?: boolean }) {
   const { user, loading, canPost, canEdit, refresh } = useAuth()
   const board = boards[category]
+  const allowPdf = category === 'competition'
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const postId = params.get('id') ?? ''
@@ -64,6 +66,7 @@ export default function BoardWrite({ category, editing = false }: { category: Ca
   const chooseAttachments = async (incoming: File[]) => {
     if (!incoming.length || compressing || busy) return
     if (files.length + retained.length + incoming.length > 20) { setError('기존 파일과 새 파일을 합쳐 최대 20개까지 첨부할 수 있습니다.'); return }
+    if (!allowPdf && incoming.some(isPdfFile)) { setError('PDF는 HYAI 대회 게시판에서 첨부할 수 있습니다.'); return }
     setError('')
     try {
       const compressed = await compress(incoming)
@@ -107,16 +110,17 @@ export default function BoardWrite({ category, editing = false }: { category: Ca
           <div className={mediaStyles.previews}>
             {cover && !retained.includes(cover) && <div>{isVideoUrl(cover) ? <video src={cover} controls playsInline preload="metadata" /> : <img src={cover} alt="기존 대표 이미지" />}<span>대표 이미지</span><button type="button" onClick={() => removeExisting(cover)}>대표 이미지 제거</button></div>}
             {retained.map((url, index) => <div key={`${url}-${index}`}>
-              {isVideoUrl(url) ? <video src={url} controls playsInline preload="metadata" aria-label={`기존 영상 ${index + 1}`} /> : <img src={url} alt={`기존 첨부 ${index + 1}`} />}
+              {isPdfUrl(url) ? <a href={url} target="_blank" rel="noopener noreferrer">PDF 첨부 {index + 1} 열기</a> : isVideoUrl(url) ? <video src={url} controls playsInline preload="metadata" aria-label={`기존 영상 ${index + 1}`} /> : <img src={url} alt={`기존 첨부 ${index + 1}`} />}
               <span>{cover === url ? '대표 이미지 · ' : ''}첨부 {index + 1}</span>
               <button type="button" onClick={() => removeExisting(url)} aria-label={`기존 첨부 ${index + 1} 제거`}>첨부 제거</button>
             </div>)}
           </div>
         </div>}
-        <label>이미지·동영상 첨부 (선택)<input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,.mp4" multiple onChange={e => {
+        <label>{allowPdf ? 'PDF·이미지·동영상 첨부 (선택)' : '이미지·동영상 첨부 (선택)'}<input type="file" accept={`image/jpeg,image/png,image/webp,video/mp4,.mp4${allowPdf ? ',application/pdf,.pdf' : ''}`} multiple onChange={e => {
           const incoming = Array.from(e.target.files ?? []); e.target.value = ''
           void chooseAttachments(incoming)
         }} /></label>
+        {allowPdf && <p>PDF는 파일당 50MB, 최대 500쪽까지 가능합니다. 암호가 없는 PDF를 올리면 상세 화면에서 책처럼 넘겨 볼 수 있습니다.</p>}
         <p>JPG · PNG · WebP · MP4 / 최대 20개. 사진은 자동 압축 후 파일당 6MB, MP4는 파일당 50MB까지 가능합니다. 새 첨부파일 합계는 50MB까지이며 영상은 원본으로 업로드됩니다. {cover ? '기존 대표 이미지를 유지합니다.' : '첫 번째 사진이 대표 이미지가 됩니다.'}</p>
         <div className={mediaStyles.previews}>{files.map((file, i) => <div key={`${i}-${file.name}`}><Preview file={file} /><span>{file.name} · {imageSize(file.size)}</span><button type="button" onClick={() => setFiles(current => current.filter((_, index) => index !== i))} aria-label={`${i + 1}번째 첨부파일 취소`}>첨부 취소</button></div>)}</div>
       </fieldset>
