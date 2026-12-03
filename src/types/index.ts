@@ -18,6 +18,7 @@ export interface HeroSlide {
 }
 
 export interface PostCard {
+  pdfUrl?: string
   id: number
   title: string
   summary?: string

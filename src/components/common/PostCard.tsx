@@ -1,3 +1,4 @@
+import PdfThumbnail from './PdfThumbnail'
 import { Link } from 'react-router-dom'
 import type { PostCard as PostCardType } from '../../types'
 import styles from '../../assets/styles/PostCard.module.css'
@@ -11,7 +12,7 @@ export default function PostCard({ post }: Props) {
 
   const content = (
     <>
-      {post.image && <div className={styles.thumb}>
+      {post.pdfUrl ? <div className={styles.thumb}><PdfThumbnail url={post.pdfUrl} /></div> : post.image && <div className={styles.thumb}>
         <img src={post.image} alt="" loading="lazy" decoding="async" />
       </div>}
       <div className={styles.body}>

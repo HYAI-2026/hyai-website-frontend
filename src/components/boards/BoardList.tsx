@@ -5,6 +5,7 @@ import { boards, fetchBoardPosts, postPath, thumbnail, type BoardPost, type Cate
 import { mogakcoSemester, mogakcoSemesters, mogakcoSemesterPath, type MogakcoSemester } from '../../data/mogakcoSemesters'
 import Pagination from '../common/Pagination'
 import { PAGE_SIZE, readPage, withPage } from '../../lib/pagination'
+import { isPdfUrl } from '../../lib/media'
 import PostCard from '../common/PostCard'
 import Seo from '../common/Seo'
 import styles from '../../assets/styles/StudyContent.module.css'
@@ -56,7 +57,7 @@ export default function BoardList({ category, semester }: { category: Category; 
     {loading ? <p role="status">게시글을 불러오는 중…</p> : error ? <div role="alert"><p>{error}</p><button onClick={() => setAttempt(n => n + 1)}>다시 시도</button></div>
       : visiblePosts.length === 0 ? <p>등록된 게시글이 없습니다.</p>
       : category === 'awards' ? <ul className={styles.awardsList}>{pagePosts.map(post => <li key={post.id} className={styles.awardsItem}><Link to={withPage(postPath(post), page)}>{post.title}</Link></li>)}</ul>
-      : <div className={styles.lectureGrid}>{pagePosts.map((post, index) => <PostCard key={post.id} post={{ id: index, title: post.title, summary: post.summary, date: post.date, image: thumbnail(post), href: withPage(postPath(post), page) }} />)}</div>}
+      : <div className={styles.lectureGrid}>{pagePosts.map((post, index) => <PostCard key={post.id} post={{ id: index, title: post.title, summary: post.summary, date: post.date, image: thumbnail(post), pdfUrl: post.images.find(isPdfUrl), href: withPage(postPath(post), page) }} />)}</div>}
     {!loading && !error && <Pagination page={page} pageCount={pageCount} onChange={changePage} href={number => withPage(listPath, number)} />}
   </section>
 }
