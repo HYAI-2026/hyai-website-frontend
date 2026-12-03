@@ -1,4 +1,4 @@
-import { createContext, forwardRef, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, forwardRef, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, type ComponentProps } from 'react'
 import HTMLFlipBook from 'react-pageflip'
 import { Document, Page, pdfjs } from 'react-pdf'
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist'
@@ -26,7 +26,19 @@ const Sheet = forwardRef<HTMLDivElement, { number: number; width: number; height
   </div>
 })
 
-type BookHandle = { pageFlip: () => { flipPrev: () => void; flipNext: () => void; turnToPage: (page: number) => void } | undefined }
+type BookHandle = { pageFlip: () => { flipPrev: () => void; flipNext: () => void; turnToPage: (page: number) => void; destroy: () => void } | undefined }
+
+const ManagedBook = forwardRef<BookHandle, ComponentProps<typeof HTMLFlipBook>>(function ManagedBook(props, ref) {
+  const inner = useRef<BookHandle>(null)
+  useImperativeHandle(ref, () => ({ pageFlip: () => inner.current?.pageFlip() }), [])
+  useEffect(() => {
+    const handle = inner.current
+    // react-pageflip does not clean up its engine. The wrapper is removed by React
+    // before this passive cleanup so destroy() can safely remove the owned DOM.
+    return () => handle?.pageFlip()?.destroy()
+  }, [])
+  return <div><HTMLFlipBook {...props} ref={inner} /></div>
+})
 
 export default function PdfFlipbookReader({ url }: { url: string }) {
   const container = useRef<HTMLDivElement>(null)
@@ -70,15 +82,16 @@ export default function PdfFlipbookReader({ url }: { url: string }) {
             if (event.key === 'ArrowRight') { event.preventDefault(); next() }
           }}>
           <VisiblePage.Provider value={current}>
-            <HTMLFlipBook key={`${width}:${spread}`} ref={book} width={width} height={height} size="fixed"
+            <ManagedBook key={`${width}:${spread}`} ref={book} width={width} height={height} size="fixed"
               minWidth={100} maxWidth={480} minHeight={140} maxHeight={680}
               startPage={current} drawShadow flippingTime={600} usePortrait={!spread} startZIndex={0}
               autoSize maxShadowOpacity={0.25} showCover mobileScrollSupport clickEventForward
               useMouseEvents swipeDistance={30} showPageCorners disableFlipByClick={false}
               className={styles.book} style={{ margin: '0 auto' }}
+              onInit={event => setCurrent(event.object.getCurrentPageIndex())}
               onFlip={event => setCurrent(event.data)}>
               {sheets}
-            </HTMLFlipBook>
+            </ManagedBook>
           </VisiblePage.Provider>
         </div>}
       </Document>}
