@@ -5,8 +5,8 @@ import PageEditor from './PageEditor'
 import styles from '../../assets/styles/Auth.module.css'
 import panelStyles from '../../assets/styles/IntroductionContent.module.css'
 
-export default function EditablePage<T extends PageContent>({ pageId, fallback, children }: {
-  pageId: PageId; fallback: T; children: (content: T, controls: ReactNode) => ReactNode
+export default function EditablePage<T extends PageContent>({ pageId, fallback, children, requireRecord = false }: {
+  pageId: PageId; fallback: T; children: (content: T, controls: ReactNode) => ReactNode; requireRecord?: boolean
 }) {
   const { canEdit } = useAuth()
   const [record, setRecord] = useState<PageRecord<T> | null>(null)
@@ -21,6 +21,12 @@ export default function EditablePage<T extends PageContent>({ pageId, fallback, 
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
   }, [pageId, fallback.kind, attempt])
+  if (requireRecord && !record) return <section className={panelStyles.panel}>
+    {loading ? <p role="status">내용을 불러오는 중…</p> : <div role="alert">
+      <p>{error || '페이지를 찾을 수 없습니다.'}</p>
+      <button onClick={() => setAttempt(n => n + 1)}>다시 시도</button>
+    </div>}
+  </section>
   if (editing && record && canEdit) return <section className={panelStyles.panel}>
     <PageEditor page={record} onCancel={() => setEditing(false)} onReload={() => { setEditing(false); setAttempt(n => n + 1) }}
       onSaved={next => { setRecord(next as PageRecord<T>); setEditing(false); setSaved(true) }} />

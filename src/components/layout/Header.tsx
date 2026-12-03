@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import AuthControls from './AuthControls'
+import { useMemberCohorts, cohortLabel, cohortPath } from '../../data/memberCohorts'
 import { mainNav, topNav } from '../../data/navigation'
 import hyaiLogo from '../../assets/images/hyai.png'
 import AppLink from '../common/AppLink'
 import styles from '../../assets/styles/Header.module.css'
 
 export default function Header() {
+  const { cohorts } = useMemberCohorts()
+  const navigation = mainNav.map(item => item.href === '/members' ? { ...item, children: cohorts.map(({ cohort }) => ({ label: cohortLabel(cohort), href: cohortPath(cohort) })) } : item)
   const [menuOpen, setMenuOpen] = useState(false)
   const [openSection, setOpenSection] = useState<string | null>(null)
   const [hoveredSection, setHoveredSection] = useState<string | null>(null)
@@ -62,7 +65,7 @@ export default function Header() {
             className={`${styles.nav} ${menuOpen ? styles.navOpen : ''}`}
             aria-label="주 메뉴"
           >
-            {mainNav.map((item) => (
+            {navigation.map((item) => (
               <div
                 key={item.label}
                 className={`${styles.navItem} ${

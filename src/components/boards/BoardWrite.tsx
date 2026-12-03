@@ -120,7 +120,7 @@ export default function BoardWrite({ category, editing = false }: { category: Ca
           const incoming = Array.from(e.target.files ?? []); e.target.value = ''
           void chooseAttachments(incoming)
         }} /></label>
-        {allowPdf && <p>PDF는 파일당 50MB, 최대 500쪽까지 가능합니다. 암호가 없는 PDF를 올리면 상세 화면에서 책처럼 넘겨 볼 수 있습니다.</p>}
+        {allowPdf && <p>PDF는 파일당 50MB, 최대 500쪽까지 가능합니다. 암호가 없는 PDF를 올리면 상세 화면에서 PDF를 바로 읽을 수 있습니다.</p>}
         <p>JPG · PNG · WebP · MP4 / 최대 20개. 사진은 자동 압축 후 파일당 6MB, MP4는 파일당 50MB까지 가능합니다. 새 첨부파일 합계는 50MB까지이며 영상은 원본으로 업로드됩니다. {cover ? '기존 대표 이미지를 유지합니다.' : '첫 번째 사진이 대표 이미지가 됩니다.'}</p>
         <div className={mediaStyles.previews}>{files.map((file, i) => <div key={`${i}-${file.name}`}><Preview file={file} /><span>{file.name} · {imageSize(file.size)}</span><button type="button" onClick={() => setFiles(current => current.filter((_, index) => index !== i))} aria-label={`${i + 1}번째 첨부파일 취소`}>첨부 취소</button></div>)}</div>
       </fieldset>

@@ -1,3 +1,4 @@
+import { MemberCohortProvider } from './data/memberCohorts'
 import { Outlet } from 'react-router-dom'
 import { AuthProvider, ProfileGate } from './auth/AuthContext'
 import Header from './components/layout/Header'
@@ -10,6 +11,7 @@ import { organizationStructuredData } from './seo/site'
 export default function RootLayout() {
   return (
     <AuthProvider>
+    <MemberCohortProvider>
     <div id="top" className="site-layout">
       <StructuredData data={organizationStructuredData} />
       <Header />
@@ -19,6 +21,7 @@ export default function RootLayout() {
       <Footer />
       <ScrollTopButton />
     </div>
+    </MemberCohortProvider>
     </AuthProvider>
   )
 }

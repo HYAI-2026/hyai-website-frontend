@@ -8,7 +8,7 @@ import useEmblaCarousel from 'embla-carousel-react'
 import { boards, fetchBoardPost, postPath, thumbnail, type BoardPost, type Category } from '../../data/boards'
 import { mogakcoSemester, mogakcoSemesterPath } from '../../data/mogakcoSemesters'
 import { isVideoUrl } from '../../data/gallery'
-import PdfFlipbook from '../common/PdfFlipbook'
+import PdfViewer from '../common/PdfViewer'
 import { isPdfUrl } from '../../lib/media'
 import LazyVideo from '../common/LazyVideo'
 import Seo from '../common/Seo'
@@ -108,7 +108,7 @@ export default function BoardDetail({ category }: { category: Category }) {
       {post.images.some(url => !isPdfUrl(url)) ? (
         <NewsImageCarousel images={post.images.filter(url => !isPdfUrl(url))} label={post.title} />
       ) : null}
-      {post.images.filter(isPdfUrl).map((url, index) => <PdfFlipbook key={url} url={url} title={`${post.title} · PDF ${index + 1}`} />)}
+      {post.images.filter(isPdfUrl).map((url, index) => <PdfViewer key={url} url={url} title={`${post.title} · PDF ${index + 1}`} />)}
       <div className={`${styles.text} ${styles.newsText}`}>
         {post.paragraphs.map((paragraph) => (
           <p key={paragraph}>{linkify(paragraph)}</p>

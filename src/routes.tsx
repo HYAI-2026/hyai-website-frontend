@@ -83,7 +83,8 @@ export const routes: RouteRecord[] = [
         path: 'members',
         element: <MembersLayout />,
         children: [
-          { index: true, element: <ExecutivesPage cohort="5-1" /> },
+          { index: true, element: <ExecutivesPage /> },
+          { path: 'view', element: <ExecutivesPage /> },
           { path: '1', element: <ExecutivesPage cohort="1" /> },
           { path: '2', element: <ExecutivesPage cohort="2" /> },
           { path: '3', element: <ExecutivesPage cohort="3" /> },

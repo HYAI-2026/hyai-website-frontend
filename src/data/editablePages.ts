@@ -2,9 +2,9 @@ import characterImage from '../assets/images/character.jpeg'
 import profileImage from '../assets/images/profile.png'
 import { supabase } from '../lib/supabase'
 import { overviewContent, historyItems, activityItems, characterContent } from './introduction'
-import { getExecutiveCohort, type ExecutiveCohort } from './members'
+import { getExecutiveCohort } from './members'
 
-export type PageId = 'intro-overview' | 'intro-history' | 'intro-activities' | 'intro-character' | `members-${ExecutiveCohort}`
+export type PageId = 'intro-overview' | 'intro-history' | 'intro-activities' | 'intro-character' | `members-${string}`
 export interface OverviewContent { kind: 'overview'; title: string; paragraphs: string[]; stats: { label: string; value: string; note: string }[] }
 export interface HistoryContent { kind: 'history'; title: string; items: { date: string; title: string }[] }
 export interface ActivitiesContent { kind: 'activities'; title: string; items: { name: string; description: string }[] }
@@ -18,7 +18,7 @@ export const overviewDefault: OverviewContent = { kind: 'overview', title: '소�
 export const historyDefault: HistoryContent = { kind: 'history', title: '연혁 및 현황', items: historyItems }
 export const activitiesDefault: ActivitiesContent = { kind: 'activities', title: '활동 소개', items: activityItems }
 export const characterDefault: CharacterContent = { kind: 'character', title: '학회캐릭터', ...characterContent, image: 'builtin:character' }
-export function membersDefault(cohort: ExecutiveCohort): MembersContent {
+export function membersDefault(cohort: string): MembersContent {
   const data = getExecutiveCohort(cohort)
   return { kind: 'members', title: data.title, members: data.executives.map(person => ({ ...person, grade: person.grade ?? '', department: person.department ?? '', image: 'builtin:profile' })) }
 }

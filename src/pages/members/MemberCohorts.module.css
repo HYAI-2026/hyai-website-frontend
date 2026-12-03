@@ -1,0 +1,15 @@
+.row { display: flex; align-items: center; gap: 0.25rem; min-width: 0; }
+.link { flex: 1; min-width: 0; padding-inline: 0.75rem; }
+.row button, .management button { min-height: 40px; padding: 0.5rem 0.65rem; border: 1px solid #ded6ed; border-radius: 0.4rem; background: #fff; font: inherit; cursor: pointer; }
+.row button { flex-shrink: 0; font-size: 0.875rem; }
+.management { margin-top: 1rem; padding: 0.85rem; border: 1px solid #e3ddec; background: #fff; }
+.management .add { width: 100%; color: #fff; background: #7c3aed; border-color: #7c3aed; }
+.delete { color: #b42318; }
+.row button:disabled, .management button:disabled { opacity: 0.5; cursor: default; }
+.form label { display: grid; gap: 0.5rem; font-weight: 600; }
+.form input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0.5rem; border: 1px solid #d5cbe3; border-radius: 0.3rem; font: inherit; }
+.form p, .confirmation p, .message, .error { font-size: 0.875rem; line-height: 1.7; overflow-wrap: anywhere; margin-block: 0.75rem; }
+.actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.confirmation { margin-top: 0.75rem; }
+.error { color: #b42318; }
+.message { color: #5b21b6; }

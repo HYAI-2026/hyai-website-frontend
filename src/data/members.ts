@@ -10,15 +10,6 @@ export interface Member {
   image: string
 }
 
-export const membersNav = [
-  { label: '1기 임원진', path: '/members/1' },
-  { label: '2기 임원진', path: '/members/2' },
-  { label: '3기 임원진', path: '/members/3' },
-  { label: '4기 임원진', path: '/members/4' },
-  { label: '5-1기 임원진', path: '/members' },
-  { label: '5-2기 임원진', path: '/members/5-2' },
-] as const
-
 export type ExecutiveCohort = '1' | '2' | '3' | '4' | '5-1' | '5-2'
 
 const withProfile = (members: Omit<Member, 'image'>[]): Member[] =>
@@ -305,8 +296,9 @@ type MemberRow = {
   sort_order: number
 }
 
-export function getExecutiveCohort(cohort: ExecutiveCohort) {
-  return cohortConfig[cohort]
+export function getExecutiveCohort(cohort: string) {
+  if (Object.prototype.hasOwnProperty.call(cohortConfig, cohort)) return cohortConfig[cohort as ExecutiveCohort]
+  return { title: `${cohort}기 임원진`, path: `/members/view?cohort=${encodeURIComponent(cohort)}`, semester: null, executives: [] as Member[] }
 }
 
 export async function fetchExecutiveMembers(
@@ -347,11 +339,11 @@ export async function fetchExecutiveMembers(
 }
 
 export function getMembersStructuredData(
-  cohort: ExecutiveCohort,
+  cohort: string,
   executives?: Member[],
 ) {
-  const { title } = cohortConfig[cohort]
-  const list = executives ?? cohortConfig[cohort].executives
+  const { title, executives: fallback } = getExecutiveCohort(cohort)
+  const list = executives ?? fallback
   return {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
