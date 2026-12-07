@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import Seo from '../../components/common/Seo'
 import { api, ApiError } from '../../lib/api'
 import styles from './SecretPage.module.css'
+import authStyles from '../../assets/styles/Auth.module.css'
 
 interface SecretPost {
   id: string
@@ -42,6 +43,7 @@ export default function SecretPage() {
     const controller = new AbortController()
     let active = true
     setFetching(true); setError('')
+    setAccess(current => current === 'error' ? 'checking' : current)
     const load = async () => {
       try {
         const state = await api<{ status: 'locked' | 'unlocked' }>('/api/secret/access', { signal: controller.signal })
@@ -76,6 +78,7 @@ export default function SecretPage() {
     setError(err instanceof Error ? err.message : '요청을 처리하지 못했습니다.')
     if (err instanceof ApiError && [401, 403].includes(err.status)) {
       setEditing(null); setTitle(''); setBody(''); setPosts([])
+      setAccess('checking')
       setAttempt(n => n + 1)
       await refresh()
     }
@@ -117,18 +120,27 @@ export default function SecretPage() {
     finally { submitting.current = false; setBusy(false) }
   }
 
+  // Static HTML and the initial access check must not reveal the secret page UI or tab title.
+  if (access !== 'unlocked') return <>
+    <Seo title="HYAI" noSuffix description="HYAI 웹사이트" path="/secret" noindex />
+    {access === 'locked' && <Navigate to="/" replace />}
+    {access === 'error' && <section className={authStyles.card}>
+      <p role="alert">페이지를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
+      <div className={authStyles.toolbar}>
+        <button type="button" className={authStyles.primary} onClick={() => setAttempt(n => n + 1)}>다시 시도</button>
+        <Link to="/">홈으로 돌아가기</Link>
+      </div>
+    </section>}
+  </>
+
   return <section className={styles.page} data-secret-state={access}>
     <Seo title="Secret" description="비밀의 공간" path="/secret" noindex />
     <div className={styles.container}>
       <header className={styles.header}>
-        <div><span className={styles.status}>{access === 'unlocked' ? 'unlocked' : 'locked'}</span><h1>Secret</h1></div>
-        {access === 'unlocked' && <button type="button" onClick={lock} disabled={busy}>문 잠그고 나가기</button>}
+        <div><span className={styles.status}>unlocked</span><h1>Secret</h1></div>
+        <button type="button" onClick={lock} disabled={busy}>문 잠그고 나가기</button>
       </header>
-      {access === 'checking' && <p role="status">문을 확인하는 중…</p>}
-      {access === 'locked' && <div className={styles.panel}><h2>비밀의 문이 잠겨 있습니다.</h2><p>입장 가능한 문을 통해 다시 찾아와 주세요.</p><Link to="/">홈으로 돌아가기</Link></div>}
       {error && <p role="alert" className={styles.error}>{error}</p>}
-      {access === 'error' && <button type="button" onClick={() => setAttempt(n => n + 1)}>다시 시도</button>}
-      {access === 'unlocked' && <>
         <p className={styles.welcome}>신비의 공간으로 환영합니다.</p>
         <div className={styles.toolbar}><h2>비밀의 기록</h2>{canEdit && !editing && <button type="button" onClick={() => beginEdit('new')} disabled={busy}>글 작성</button>}</div>
         {canEdit && editing && <form onSubmit={save} className={styles.panel}>
@@ -150,7 +162,6 @@ export default function SecretPage() {
             <button type="button" disabled={page === 0 || busy} onClick={() => setPage(n => n - 1)}>이전</button><span>{page + 1}페이지</span><button type="button" disabled={!hasMore || busy} onClick={() => setPage(n => n + 1)}>다음</button>
           </nav>}
         </>}
-      </>}
     </div>
   </section>
 }
