@@ -6,6 +6,7 @@ import type { RouteRecord } from 'vite-react-ssg'
 
 import RootLayout from './RootLayout'
 import Home from './pages/Home'
+import SecretPage from './pages/secret/SecretPage'
 import NotFound from './pages/NotFound'
 import { LoginPage, CallbackPage, OnboardingPage, AccountPage } from './pages/auth/AuthPages'
 import NewsWritePage from './pages/activities/NewsWritePage'
@@ -62,6 +63,7 @@ export const routes: RouteRecord[] = [
     element: <RootLayout />,
     children: [
       { index: true, element: <Home /> },
+      { path: 'secret', element: <SecretPage /> },
       { path: 'auth/login', element: <LoginPage /> },
       { path: 'auth/callback', element: <CallbackPage /> },
       { path: 'auth/onboarding', element: <OnboardingPage /> },

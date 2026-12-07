@@ -1,12 +1,46 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { api } from '../../lib/api'
 import AppLink from '../common/AppLink'
 import { fetchVideoUrl } from '../../data/home'
 import styles from '../../assets/styles/IntroSection.module.css'
 
 export default function IntroSection() {
+  const contentRef = useRef<HTMLDivElement>(null)
+  const navigate = useNavigate()
+  const [secret, setSecret] = useState(false)
+  const [opening, setOpening] = useState(false)
+  const [doorError, setDoorError] = useState('')
+  const openingRef = useRef(false)
   const videoRef = useRef<HTMLVideoElement>(null)
   const [videoUrl, setVideoUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    const content = contentRef.current
+    if (!content) return
+    // Observe the container as Elements may replace the entire heading node.
+    const checkTitle = () => setSecret(content.querySelector('h2')?.textContent?.trim() === 'Secret')
+    const observer = new MutationObserver(checkTitle)
+    observer.observe(content, { childList: true, characterData: true, subtree: true })
+    checkTitle()
+    return () => observer.disconnect()
+  }, [])
+
+  const openDoor = async () => {
+    if (openingRef.current || contentRef.current?.querySelector('h2')?.textContent?.trim() !== 'Secret') return
+    openingRef.current = true
+    setOpening(true); setDoorError('')
+    try {
+      await api('/api/secret/unlock', { method: 'POST', body: JSON.stringify({ key: 'Secret' }) })
+      navigate('/secret')
+    } catch (error) {
+      setDoorError(error instanceof Error ? error.message : '문을 열지 못했습니다. 다시 시도해 주세요.')
+    } finally {
+      openingRef.current = false
+      setOpening(false)
+    }
+  }
 
   useEffect(() => {
     if (!videoUrl || !videoRef.current) return
@@ -16,7 +50,7 @@ export default function IntroSection() {
     void video.play().catch(() => {
       // Autoplay may still be blocked in some browsers; user can use controls.
     })
-  }, [videoUrl])
+  }, [videoUrl, secret])
 
   const handlePlay = () => {
     if (loading || videoUrl) return
@@ -39,18 +73,26 @@ export default function IntroSection() {
   }
 
   return (
-    <section id="about" className={styles.section}>
-      <div className="container">
+    <section id="about" className={styles.section} data-secret-state={secret ? 'unlocked' : 'locked'}>
+      <div ref={contentRef} className="container">
         <span className={styles.eyebrow}>Artificial Intelligence Association</span>
         <h2 className={styles.title}>HYAI</h2>
-        <p className={styles.desc}>
+        <p className={styles.desc} aria-live="polite">
+          {secret ? '신비의 공간으로 환영합니다.' : <>
           에리카 학생 누구라면 학과 상관없이 참여할수 있는 학회입니다. 
           자율을 학회 방향성으로 잡고있고, 원하는 만큼 학회에서 가져가게 하려고 합니다. 
           인공지능 시대에 필요한 인재가 될수 있도록 다같이 성장하겠습니다. 
           밑에 영상은 2025년 HYAI에서 팀을 이뤄 Nexon에서 운영한 NYPC 대회 참여 영상입니다. 
+          </>}
         </p>
 
-        <div className={styles.visual}>
+        {secret ? <div className={styles.secretDoor}>
+          <span className={styles.secretStatus}>unlocked</span>
+          <button type="button" className={styles.doorButton} onClick={openDoor} disabled={opening}>
+            {opening ? '문을 여는 중…' : '비밀의 문'} <span aria-hidden="true">↗</span>
+          </button>
+          {doorError && <p role="alert">{doorError}</p>}
+        </div> : <div className={styles.visual}>
           {videoUrl ? (
             <video
               ref={videoRef}
@@ -88,7 +130,7 @@ export default function IntroSection() {
               ↗
             </span>
           </AppLink>
-        </div>
+        </div>}
       </div>
     </section>
   )

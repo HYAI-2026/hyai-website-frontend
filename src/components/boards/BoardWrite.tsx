@@ -7,6 +7,7 @@ import { isMp4File, isPdfFile, MAX_POST_TOTAL_BYTES } from '../../lib/prepareAtt
 import { useImageCompression, compressionCancelled } from '../../hooks/useImageCompression'
 import { api } from '../../lib/api'
 import { boards, postPath, type BoardPost, type Category } from '../../data/boards'
+import { isHaigoSemester, haigoSemesterPath } from '../../data/haigoSemesters'
 import { isVideoUrl } from '../../data/gallery'
 import { isPdfUrl } from '../../lib/media'
 import Seo from '../common/Seo'
@@ -26,7 +27,9 @@ export default function BoardWrite({ category, editing = false }: { category: Ca
   const [params] = useSearchParams()
   const postId = params.get('id') ?? ''
   const page = readPage(params.get('page'))
-  const cancelPath = editing && postId ? withPage(`${board.base}/view?id=${encodeURIComponent(postId)}`, page) : board.path
+  const semester = params.get('semester')
+  const cancelPath = editing && postId ? withPage(`${board.base}/view?id=${encodeURIComponent(postId)}`, page)
+    : category === 'haigo' && isHaigoSemester(semester) ? haigoSemesterPath(semester) : board.path
   const { compress, compressing, progress } = useImageCompression(`${category}:${editing}:${postId}`, true)
   const [original, setOriginal] = useState<(BoardPost & { revision: number }) | null>(null)
   const [retained, setRetained] = useState<string[]>([])

@@ -7,6 +7,7 @@ import authStyles from '../../assets/styles/Auth.module.css'
 import useEmblaCarousel from 'embla-carousel-react'
 import { boards, fetchBoardPost, postPath, thumbnail, type BoardPost, type Category } from '../../data/boards'
 import { mogakcoSemester, mogakcoSemesterPath } from '../../data/mogakcoSemesters'
+import { haigoSemester, haigoSemesterPath } from '../../data/haigoSemesters'
 import { isVideoUrl } from '../../data/gallery'
 import PdfViewer from '../common/PdfViewer'
 import { isPdfUrl } from '../../lib/media'
@@ -51,7 +52,7 @@ export default function BoardDetail({ category }: { category: Category }) {
 
   const semester = category === 'mogakco' && post ? mogakcoSemester(post) : undefined
   const page = readPage(params.get('page'))
-  const listPath = withPage(semester ? mogakcoSemesterPath(semester) : board.path, page)
+  const listPath = withPage(category === 'haigo' && post ? haigoSemesterPath(haigoSemester(post)) : semester ? mogakcoSemesterPath(semester) : board.path, page)
 
   if (deleted) return <section className={styles.panel}><p role="status">게시글은 삭제되었습니다. 첨부파일 정리는 서버에서 자동으로 재시도합니다.</p><Link to={listPath}>목록으로</Link></section>
   if (loading) return <p aria-live="polite">게시글을 불러오는 중…</p>

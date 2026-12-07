@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase'
 import { imageThumbnail } from '../lib/media'
+import { newestPostsFirst } from '../lib/postOrder'
 
 export const boards = {
   news: { title: '학회 소식', path: '/activities', base: '/activities/news' },
@@ -20,8 +21,9 @@ export type Category = keyof typeof boards
 export interface BoardPost {
   id: string; category: Category; title: string; summary: string; date: string
   images: string[]; paragraphs: string[]; cover_image: string
+  created_at?: string
 }
-const fields = 'id,category,title,summary,date,images,paragraphs,cover_image'
+const fields = 'id,category,title,summary,date,images,paragraphs,cover_image,created_at'
 export const thumbnail = (post: BoardPost) => imageThumbnail(post.images, post.cover_image)
 export const postPath = (post: Pick<BoardPost, 'id' | 'category'>) => `${boards[post.category].base}/view?id=${encodeURIComponent(post.id)}`
 export async function fetchBoardPosts(category: Category): Promise<BoardPost[]> {
@@ -31,7 +33,7 @@ export async function fetchBoardPosts(category: Category): Promise<BoardPost[]> 
       .order('created_at', { ascending: false }).order('id', { ascending: false }).range(offset, offset + 99)
     if (error) throw new Error('게시글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')
     result.push(...(data as BoardPost[]))
-    if (data.length < 100) return result
+    if (data.length < 100) return newestPostsFirst(result)
   }
 }
 export async function fetchBoardPost(category: Category, id: string): Promise<BoardPost | null> {

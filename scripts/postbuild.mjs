@@ -84,7 +84,7 @@ removeModuleScriptAsync()
 
 // 2) sitemap.xml 생성
 const allRoutes = collectRoutes(DIST)
-  .filter((r) => r !== '/404' && !r.startsWith('/auth/') && !r.endsWith('/new') && !r.endsWith('/edit') && !r.endsWith('/view')) // 404 페이지는 sitemap 에서 제외
+  .filter((r) => r !== '/404' && r !== '/secret' && !r.startsWith('/secret/') && !r.startsWith('/auth/') && !r.endsWith('/new') && !r.endsWith('/edit') && !r.endsWith('/view')) // 비공개·관리 페이지는 sitemap 에서 제외
   .sort((a, b) => a.localeCompare(b))
 
 const urls = allRoutes

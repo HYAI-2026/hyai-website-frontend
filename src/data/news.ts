@@ -1,6 +1,7 @@
 import type { PostCard } from '../types'
 import { supabase } from '../lib/supabase'
 import { imageThumbnail } from '../lib/media'
+import { fetchBoardPosts } from './boards'
 
 export interface NewsPost {
   id: string
@@ -18,17 +19,7 @@ export const newsPosts = ['baram', 'hygo-ranking', 'nweek-end', 'swcontest-2026'
 type NewsRow = Omit<NewsPost, 'thumbnail'>
 
 export async function fetchNewsPosts(): Promise<NewsPost[]> {
-  const rows: NewsRow[] = []
-  // PostgREST caps rows per request; page through the public read-only data.
-  for (let from = 0; ; from += 100) {
-    const { data, error } = await supabase.from('hyai_posts')
-      .select('id,title,date,images,paragraphs').eq('category', 'news').order('created_at', { ascending: false })
-      .order('id', { ascending: false }).range(from, from + 99)
-    if (error) throw error
-    const page = (data ?? []) as NewsRow[]
-    rows.push(...page)
-    if (page.length < 100) break
-  }
+  const rows = await fetchBoardPosts('news')
   return rows.map(row => ({ ...row, thumbnail: imageThumbnail(row.images) }))
 }
 
